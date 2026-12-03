@@ -29,4 +29,7 @@ content:
 @pytest.fixture
 def project_directory(tmp_path: Path, valid_manifest_text: str) -> Path:
     (tmp_path / "edition.yaml").write_text(valid_manifest_text, encoding="utf-8")
+    text_directory = tmp_path / "text"
+    text_directory.mkdir()
+    (text_directory / "chapter-01.md").write_text("# Chapter 1\n", encoding="utf-8")
     return tmp_path

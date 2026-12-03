@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -82,3 +83,33 @@ def test_clean_does_not_follow_build_symlink(
 
     assert result.exit_code == 2
     assert protected_file.exists()
+
+
+def test_validate_strict_and_json_output(project_directory: Path) -> None:
+    extra_path = project_directory / "text" / "extra.md"
+    extra_path.write_text("Undeclared.", encoding="utf-8")
+
+    normal_result = runner.invoke(
+        app, ["--project", str(project_directory), "validate"]
+    )
+    strict_result = runner.invoke(
+        app, ["--project", str(project_directory), "validate", "--strict"]
+    )
+    json_result = runner.invoke(
+        app,
+        [
+            "--project",
+            str(project_directory),
+            "validate",
+            "--strict",
+            "--format",
+            "json",
+        ],
+    )
+
+    payload = json.loads(json_result.output)
+    assert normal_result.exit_code == 0
+    assert strict_result.exit_code == 1
+    assert json_result.exit_code == 1
+    assert payload["blocking"] is True
+    assert payload["diagnostics"][0]["code"] == "SRC003"

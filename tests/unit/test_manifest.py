@@ -42,6 +42,24 @@ content:
     assert manifest.edition.contributors == []
 
 
+def test_accepts_work_as_a_content_unit_type(tmp_path: Path) -> None:
+    manifest_path = tmp_path / "edition.yaml"
+    manifest_path.write_text(
+        """\
+work: {title: Title, author: Author, language: fr}
+edition: {}
+content:
+  - type: work
+    path: text/work.md
+""",
+        encoding="utf-8",
+    )
+
+    manifest = load_manifest(manifest_path, tmp_path)
+
+    assert manifest.content[0].type == "work"
+
+
 def test_accepts_restricted_contributor_roles(tmp_path: Path) -> None:
     manifest_path = tmp_path / "edition.yaml"
     manifest_path.write_text(

@@ -1,0 +1,51 @@
+MAN001:
+  severity: error
+  message: "Invalid manifest: {detail}"
+SRC001:
+  severity: error
+  message: "Declared source file is missing: {path}"
+SRC002:
+  severity: error
+  message: "Declared source file is empty: {path}"
+SRC003:
+  severity: warning
+  message: "Undeclared Markdown file: {path}"
+SRC004:
+  severity: warning
+  message: "Declared source file contains only a heading: {path}"
+STR001:
+  severity: error
+  message: "Source file contains multiple H1 headings: {path}"
+STR002:
+  severity: warning
+  message: "Heading level jumps from H{previous_level} to H{current_level}"
+STR003:
+  severity: warning
+  message: "{marker} comment found"
+LNK001:
+  severity: error
+  message: "Broken relative Markdown link: {destination}"
+LNK002:
+  severity: error
+  message: "Broken internal anchor: {fragment}"
+MD001:
+  severity: error
+  message: "Unsupported Markdown content: {detail}"
+EPG001:
+  severity: error
+  message: "Invalid epigraph directive: {detail}"
+EPG002:
+  severity: error
+  message: "Empty epigraph directive"
+EPG003:
+  severity: error
+  message: "Invalid epigraph nesting"
+BLK001:
+  severity: error
+  message: "Invalid semantic block directive: {detail}"
+BLK002:
+  severity: error
+  message: "Empty semantic block directive"
+BLK003:
+  severity: error
+  message: "Invalid semantic block nesting"

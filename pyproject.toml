@@ -9,6 +9,8 @@ description = "A tool for producing digital literary editions from Markdown sour
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "markdown-it-py>=3.0",
+    "mdit-py-plugins>=0.4",
     "pydantic>=2.0",
     "PyYAML>=6.0",
     "typer>=0.12",

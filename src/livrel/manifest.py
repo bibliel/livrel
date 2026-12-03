@@ -18,7 +18,9 @@ from pydantic import (
 
 type BibliographicDate = int | date
 type ContributorRole = Literal["editor", "translator", "illustrator"]
-type ContentType = Literal["chapter", "part", "book-division", "preface", "dedication"]
+type ContentType = Literal[
+    "chapter", "part", "book-division", "preface", "dedication", "work"
+]
 
 
 class ManifestError(Exception):
