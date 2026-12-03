@@ -1,0 +1,84 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from typer.testing import CliRunner
+
+from livrel import __version__
+from livrel.cli import app
+
+runner = CliRunner()
+
+
+def test_help_and_version() -> None:
+    help_result = runner.invoke(app, ["--help"])
+    version_result = runner.invoke(app, ["--version"])
+
+    assert help_result.exit_code == 0
+    assert "Validate the project manifest" in help_result.output
+    assert version_result.exit_code == 0
+    assert version_result.output.strip() == __version__
+
+
+def test_validate_exit_codes(project_directory: Path, tmp_path: Path) -> None:
+    missing_directory = tmp_path / "missing-project"
+    missing_directory.mkdir()
+    valid_result = runner.invoke(app, ["--project", str(project_directory), "validate"])
+    missing_result = runner.invoke(
+        app, ["--project", str(missing_directory), "validate"]
+    )
+
+    assert valid_result.exit_code == 0
+    assert "Manifest is valid" in valid_result.output
+    assert missing_result.exit_code == 2
+    assert "Could not find edition.yaml" in missing_result.output
+
+
+def test_validation_failure_has_exit_code_one(project_directory: Path) -> None:
+    (project_directory / "edition.yaml").write_text(
+        "work: {}\nedition: {}\ncontent: []\n", encoding="utf-8"
+    )
+
+    result = runner.invoke(app, ["--project", str(project_directory), "validate"])
+
+    assert result.exit_code == 1
+    assert "Invalid manifest" in result.output
+
+
+def test_build_reports_unimplemented_feature(project_directory: Path) -> None:
+    result = runner.invoke(
+        app, ["--project", str(project_directory), "build", "--format", "html"]
+    )
+
+    assert result.exit_code == 2
+    assert "not implemented" in result.output
+
+
+def test_clean_removes_only_project_build_directory(project_directory: Path) -> None:
+    build_directory = project_directory / "build"
+    build_directory.mkdir()
+    generated_file = build_directory / "index.html"
+    generated_file.write_text("generated", encoding="utf-8")
+
+    result = runner.invoke(app, ["--project", str(project_directory), "clean"])
+
+    assert result.exit_code == 0
+    assert not build_directory.exists()
+    assert "Removed" in result.output
+
+
+def test_clean_does_not_follow_build_symlink(
+    project_directory: Path, tmp_path: Path
+) -> None:
+    outside_directory = tmp_path / "outside-build"
+    outside_directory.mkdir()
+    protected_file = outside_directory / "protected.txt"
+    protected_file.write_text("keep", encoding="utf-8")
+    (project_directory / "build").symlink_to(
+        outside_directory, target_is_directory=True
+    )
+
+    result = runner.invoke(app, ["--project", str(project_directory), "clean"])
+
+    assert result.exit_code == 2
+    assert protected_file.exists()
