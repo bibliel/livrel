@@ -11,6 +11,7 @@ import typer
 from livrel import __version__
 from livrel.diagnostics import render_diagnostics
 from livrel.document import build_document
+from livrel.editorial.registry import get_profile
 from livrel.html import HtmlRenderError, render_document, render_stylesheet
 from livrel.inspector import inspect_document
 from livrel.manifest import ManifestConfigurationError, ManifestValidationError
@@ -160,14 +161,17 @@ def build(
             return
         if format == "html":
             document = build_document(resolved_project)
+            manifest = resolved_project.load_manifest()
+            profile = get_profile(manifest.edition.editorial_profile)
+            transformed_document = profile.transform(document)
             output_path = _html_output_path(resolved_project)
             output_path.parent.mkdir(parents=True, exist_ok=True)
             output_path.write_text(
-                render_document(document, resolved_project.load_manifest()),
+                render_document(transformed_document, manifest),
                 encoding="utf-8",
             )
             (output_path.parent / "style.css").write_text(
-                render_stylesheet(), encoding="utf-8"
+                render_stylesheet(profile), encoding="utf-8"
             )
             typer.echo(f"Built HTML: {output_path}")
             return

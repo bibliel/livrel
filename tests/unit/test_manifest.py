@@ -40,6 +40,41 @@ content:
 
     assert manifest.edition.title is None
     assert manifest.edition.contributors == []
+    assert manifest.edition.editorial_profile == "livrel-fr"
+
+
+def test_accepts_the_livrel_fr_editorial_profile(tmp_path: Path) -> None:
+    manifest_path = tmp_path / "edition.yaml"
+    manifest_path.write_text(
+        """\
+work: {title: Title, author: Author, language: en}
+edition: {editorial_profile: livrel-fr}
+content: []
+""",
+        encoding="utf-8",
+    )
+
+    manifest = load_manifest(manifest_path, tmp_path)
+
+    assert manifest.edition.editorial_profile == "livrel-fr"
+
+
+@pytest.mark.parametrize("profile", ["unknown", 42])
+def test_rejects_unknown_or_invalid_editorial_profiles(
+    tmp_path: Path, profile: str | int
+) -> None:
+    manifest_path = tmp_path / "edition.yaml"
+    manifest_path.write_text(
+        f"""\
+work: {{title: Title, author: Author, language: en}}
+edition: {{editorial_profile: {profile!r}}}
+content: []
+""",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ManifestValidationError, match="editorial_profile"):
+        load_manifest(manifest_path, tmp_path)
 
 
 def test_accepts_work_as_a_content_unit_type(tmp_path: Path) -> None:

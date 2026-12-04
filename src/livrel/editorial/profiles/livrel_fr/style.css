@@ -6,17 +6,7 @@
   line-height: 1.55;
 }
 
-body {
-  margin: 0;
-  background: inherit;
-}
-
-main {
-  width: min(64ch, calc(100% - 3rem));
-  margin: 4rem auto;
-}
-
-h1, h2, h3, h4, h5, h6 { line-height: 1.25; break-after: avoid; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; }
 h1 { text-align: center; margin: 0 0 2.5rem; }
 h2, h3 { margin-top: 3rem; }
 article > p,
@@ -32,7 +22,6 @@ hr { border: 0; border-top: 1px solid currentColor; width: 3em; margin: 2.5rem a
 .epigraph figcaption { margin-top: .5rem; text-align: right; }
 .verse { width: fit-content; max-width: 100%; margin: 2rem auto; }
 .stanza { margin-block: 1em; }
-.verse-line, .preserved-line { display: block; white-space: pre-wrap; }
 .semantic-block { margin: 1.5rem 0; }
 .semantic-block--inscription { width: fit-content; max-width: 100%; }
 a { color: #614d24; }
@@ -45,6 +34,4 @@ abbr { text-decoration: none; }
 
 @media print {
   :root { color: #000; background: #fff; font-size: 11pt; }
-  main { width: auto; margin: 0; }
-  .epigraph, .stanza, .semantic-block { break-inside: avoid; }
 }

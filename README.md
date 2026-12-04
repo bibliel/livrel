@@ -1,9 +1,8 @@
 # Livrel
 
 Livrel produces high-quality digital literary editions from Markdown sources.
-This first release establishes project discovery, manifest validation, Markdown
-parsing, a semantic AST, and the command-line interface. HTML rendering and EPUB
-generation are not implemented yet.
+Livrel provides project discovery, manifest validation, Markdown parsing, a
+semantic AST, semantic HTML generation, and a command-line interface.
 
 ## Development installation
 
@@ -42,8 +41,8 @@ Markdown links, and source comments. Use `--strict` to treat warnings as
 blocking, or `--format json` for machine-readable diagnostics. `build --format
 ast` validates the project, parses all declared Markdown files, and writes a
 versioned semantic AST to `build/ast/document.json`. `build --format html`
-reports that HTML generation is not implemented. `clean` removes the project's
-`build/` directory when it exists.
+writes `build/html/index.html` and its assembled `build/html/style.css`. `clean`
+removes the project's `build/` directory when it exists.
 
 `ast show` reads the existing generated AST and displays its semantic hierarchy.
 Use `--details` to show complete text values and full source locations.
@@ -91,6 +90,7 @@ work:
 
 edition:
   title: "Twenty Thousand Leagues Under the Seas"
+  editorial_profile: livrel-fr
   publisher: "Example Publisher"
   publication_date: "2026-12-03"
   source:
@@ -113,6 +113,23 @@ links. Supported content types currently include `work`, `chapter`, `part`,
 `book-division`, `preface`, and `dedication`. Use `work` for a complete literary
 work stored in a single Markdown source, such as a short story or novella.
 
+## Editorial profiles
+
+An editorial profile separates an edition's semantic document from its
+typographic presentation. `livrel-fr` is the built-in default when
+`edition.editorial_profile` is omitted, so existing manifests remain valid. It
+currently leaves the semantic AST unchanged and contributes the profile CSS
+after Livrel's shared technical CSS.
+
+The profile is informed by selected French editorial conventions, including
+references such as the *Lexique des règles typographiques en usage à
+l'Imprimerie nationale*. It does not claim exhaustive compliance and does not
+yet implement automatic punctuation, quotation, italics, or spelling rules.
+
+Additional profiles can be added as explicit built-in registrations with a
+document transformation and a stylesheet; Livrel does not load external
+profiles dynamically.
+
 ## Tests and quality checks
 
 ```bash
@@ -124,7 +141,7 @@ uv run ruff format --check .
 ## Current limitations
 
 Livrel does not yet support Markdown tables, images, code blocks, footnotes,
-notes, advanced internal-link resolution, editorial typography, HTML rendering,
+notes, advanced internal-link resolution, editorial typography transformations,
 or EPUB generation.
 
 Implicit heading anchors are not generated or validated. A local link with a

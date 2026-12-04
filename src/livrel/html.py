@@ -31,6 +31,8 @@ from livrel.ast import (
     ThematicBreak,
     Verse,
 )
+from livrel.editorial.profile import EditorialProfile
+from livrel.editorial.registry import get_profile
 from livrel.manifest import Manifest
 
 
@@ -38,11 +40,13 @@ class HtmlRenderError(Exception):
     """Raised when an AST node cannot be rendered as HTML."""
 
 
-def render_stylesheet() -> str:
-    """Render the minimal structural stylesheet for generated HTML."""
-    return (
-        files("livrel.resources.css").joinpath("style.css").read_text(encoding="utf-8")
+def render_stylesheet(profile: EditorialProfile | None = None) -> str:
+    """Assemble shared technical CSS followed by profile-specific CSS."""
+    base = (
+        files("livrel.resources.css").joinpath("base.css").read_text(encoding="utf-8")
     )
+    profile = profile or get_profile("livrel-fr")
+    return f"{base.rstrip()}\n\n{profile.stylesheet.rstrip()}\n"
 
 
 def render_document(document: Document, manifest: Manifest) -> str:

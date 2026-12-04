@@ -1,0 +1,17 @@
+body {
+  margin: 0;
+  background: inherit;
+}
+
+main {
+  width: min(64ch, calc(100% - 3rem));
+  margin: 4rem auto;
+}
+
+h1, h2, h3, h4, h5, h6 { break-after: avoid; }
+.verse-line, .preserved-line { display: block; white-space: pre-wrap; }
+
+@media print {
+  main { width: auto; margin: 0; }
+  .epigraph, .stanza, .semantic-block { break-inside: avoid; }
+}

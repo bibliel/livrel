@@ -53,6 +53,15 @@ def test_build_html_writes_output(project_directory: Path) -> None:
 
     assert result.exit_code == 0
     assert (project_directory / "build" / "html" / "index.html").is_file()
+    html = (project_directory / "build" / "html" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    stylesheet = (project_directory / "build" / "html" / "style.css").read_text(
+        encoding="utf-8"
+    )
+    assert html.count('href="style.css"') == 1
+    assert stylesheet.index("body {") < stylesheet.index(":root {")
+    assert stylesheet.count("@media print") == 2
     assert "Built HTML" in result.output
 
 

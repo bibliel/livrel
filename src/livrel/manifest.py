@@ -72,6 +72,19 @@ class Edition(StrictModel):
     publication_date: date | None = None
     source: Source | None = None
     contributors: list[Contributor] = Field(default_factory=list)
+    editorial_profile: str = "livrel-fr"
+
+    @field_validator("editorial_profile")
+    @classmethod
+    def editorial_profile_must_be_registered(cls, value: str) -> str:
+        """Reject unavailable editorial profiles."""
+        from livrel.editorial.registry import EditorialProfileError, get_profile
+
+        try:
+            get_profile(value)
+        except EditorialProfileError as error:
+            raise ValueError(str(error)) from error
+        return value
 
 
 class ContentUnit(StrictModel):
