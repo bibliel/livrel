@@ -18,6 +18,7 @@ from livrel.ast import (
     BulletList,
     Emphasis,
     Epigraph,
+    EpigraphTranslation,
     Heading,
     Inline,
     LanguageSpan,
@@ -108,12 +109,15 @@ def _parse_blocks(
     closing_type: str | None,
     in_epigraph: bool = False,
     source_lines: list[str] | None = None,
+    stop_types: frozenset[str] | None = None,
 ) -> tuple[tuple[Block, ...], int]:
     blocks: list[Block] = []
     while index < len(tokens):
         token = tokens[index]
         if token.type == closing_type:
             return tuple(blocks), index + 1
+        if stop_types is not None and token.type in stop_types:
+            return tuple(blocks), index
         if token.type.endswith("_close"):
             raise _unsupported(token, source_path)
         if token.type == "paragraph_open":
@@ -163,24 +167,25 @@ def _parse_blocks(
             language, attribution = _parse_epigraph_attributes(
                 token.info, source_path, _line(token)
             )
-            children, index = _parse_blocks(
+            children, translation, index = _parse_epigraph_content(
                 tokens,
                 source_path,
                 index + 1,
-                "container_epigraph_close",
-                in_epigraph=True,
+                source_lines,
             )
-            if not children:
-                raise MarkdownValidationError(
-                    f"{source_path}:{_line(token)}: epigraph directives cannot be empty"
-                )
             blocks.append(
                 Epigraph(
                     children=children,
                     language=language,
                     attribution=attribution,
                     source_location=_location(token, source_path),
+                    translation=translation,
                 )
+            )
+        elif token.type == "container_translation_open":
+            raise MarkdownValidationError(
+                f"{source_path}:{_line(token)}: "
+                "translation directives are only supported directly inside epigraphs"
             )
         elif token.type == "container_block_open":
             if in_epigraph:
@@ -248,6 +253,76 @@ def _parse_blocks(
     if closing_type is not None:
         raise MarkdownValidationError(f"{source_path}: unclosed Markdown structure")
     return tuple(blocks), index
+
+
+def _parse_epigraph_content(
+    tokens: list[Token],
+    source_path: Path,
+    index: int,
+    source_lines: list[str] | None,
+) -> tuple[tuple[Block, ...], EpigraphTranslation | None, int]:
+    """Parse original and optional translated content of an epigraph."""
+    children, index = _parse_blocks(
+        tokens,
+        source_path,
+        index,
+        "container_epigraph_close",
+        in_epigraph=True,
+        source_lines=source_lines,
+        stop_types=frozenset({"container_translation_open"}),
+    )
+    if not children:
+        raise MarkdownValidationError(
+            f"{source_path}:{_line(tokens[index]) if index < len(tokens) else 1}: "
+            "epigraph directives cannot be empty"
+        )
+    if index == len(tokens) or tokens[index - 1].type == "container_epigraph_close":
+        return children, None, index
+
+    translation_token = tokens[index]
+    language = _parse_translation_attributes(
+        translation_token.info, source_path, _line(translation_token)
+    )
+    translated_children, index = _parse_blocks(
+        tokens,
+        source_path,
+        index + 1,
+        "container_translation_close",
+        in_epigraph=True,
+        source_lines=source_lines,
+    )
+    if not translated_children:
+        raise MarkdownValidationError(
+            f"{source_path}:{_line(translation_token)}: "
+            "translation directives cannot be empty"
+        )
+    translation = EpigraphTranslation(
+        language=language,
+        children=translated_children,
+        source_location=_location(translation_token, source_path),
+    )
+
+    remaining_start = index
+    remaining, index = _parse_blocks(
+        tokens,
+        source_path,
+        index,
+        "container_epigraph_close",
+        in_epigraph=True,
+        source_lines=source_lines,
+        stop_types=frozenset({"container_translation_open"}),
+    )
+    if remaining:
+        raise MarkdownValidationError(
+            f"{source_path}:{_line(tokens[remaining_start])}: "
+            "epigraph original content cannot follow a translation"
+        )
+    if index == len(tokens) or tokens[index - 1].type == "container_epigraph_close":
+        return children, translation, index
+    raise MarkdownValidationError(
+        f"{source_path}:{_line(tokens[index])}: "
+        "epigraph directives cannot contain multiple translations"
+    )
 
 
 def _parse_list(
@@ -451,6 +526,13 @@ def _markdown_parser() -> MarkdownIt:
     )
     container_plugin(
         parser,
+        "translation",
+        validate=lambda parameters, _markup: parameters.lstrip().startswith(
+            "{.translation"
+        ),
+    )
+    container_plugin(
+        parser,
         "block",
         validate=lambda parameters, _markup: parameters.lstrip().startswith("{.block"),
     )
@@ -465,24 +547,28 @@ def _markdown_parser() -> MarkdownIt:
 
 def _validate_directive_fences(markdown: str, source_path: Path) -> None:
     """Reject semantic directive opening fences without matching closures."""
-    openings: list[tuple[int, str]] = []
+    openings: list[tuple[int, int, str]] = []
     for line_number, line in enumerate(markdown.splitlines(), start=1):
         stripped = line.lstrip()
-        if not stripped.startswith(":::"):
+        match = re.fullmatch(r"(:{3,})(?:\s*(.*))?", stripped)
+        if match is None:
             continue
-        remainder = stripped[3:].strip()
+        fence_length = len(match.group(1))
+        remainder = (match.group(2) or "").strip()
         if remainder.startswith("{.epigraph"):
-            openings.append((line_number, "epigraph"))
+            openings.append((line_number, fence_length, "epigraph"))
+        elif remainder.startswith("{.translation"):
+            openings.append((line_number, fence_length, "translation"))
         elif remainder.startswith("{.block"):
-            openings.append((line_number, "semantic block"))
+            openings.append((line_number, fence_length, "semantic block"))
         elif remainder.startswith("{.verse"):
-            openings.append((line_number, "verse"))
-        elif not remainder and openings:
+            openings.append((line_number, fence_length, "verse"))
+        elif not remainder and openings and fence_length >= openings[-1][1]:
             openings.pop()
     if openings:
         raise MarkdownValidationError(
             f"{source_path}:{openings[-1][0]}: "
-            f"{openings[-1][1]} directive is not closed"
+            f"{openings[-1][2]} directive is not closed"
         )
 
 
@@ -545,6 +631,55 @@ def _parse_epigraph_attributes(
         if any((attribution.author, attribution.source, attribution.location))
         else None,
     )
+
+
+def _parse_translation_attributes(info: str, source_path: Path, line: int) -> str:
+    """Parse and validate the attributes attached to a translation directive."""
+    match = _EPIGRAPH_INFO.fullmatch(info)
+    if match is None:
+        raise MarkdownValidationError(
+            f"{source_path}:{line}: malformed translation directive attributes"
+        )
+    try:
+        attributes = shlex.split(match.group("attributes"))
+    except ValueError as error:
+        raise MarkdownValidationError(
+            f"{source_path}:{line}: malformed translation directive attributes"
+        ) from error
+    values: dict[str, str] = {}
+    found_translation_class = False
+    for attribute in attributes:
+        if attribute == ".translation":
+            if found_translation_class:
+                raise MarkdownValidationError(
+                    f"{source_path}:{line}: duplicate translation class"
+                )
+            found_translation_class = True
+            continue
+        if "=" not in attribute:
+            raise MarkdownValidationError(
+                f"{source_path}:{line}: malformed translation attribute"
+            )
+        name, value = attribute.split("=", maxsplit=1)
+        if name != "lang" or not value or name in values:
+            raise MarkdownValidationError(
+                f"{source_path}:{line}: invalid translation attribute: {name}"
+            )
+        values[name] = value
+    if not found_translation_class:
+        raise MarkdownValidationError(
+            f"{source_path}:{line}: translation class is required"
+        )
+    language = values.get("lang")
+    if language is None:
+        raise MarkdownValidationError(
+            f"{source_path}:{line}: translation directives require a lang attribute"
+        )
+    if not is_valid_language_tag(language):
+        raise MarkdownValidationError(
+            f"{source_path}:{line}: invalid BCP 47 language tag: {language}"
+        )
+    return language
 
 
 def _parse_block_attributes(

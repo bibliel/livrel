@@ -124,3 +124,32 @@ def test_maps_epigraph_parser_errors_to_diagnostics(tmp_path: Path) -> None:
     result = validate_project(discover_project(tmp_path))
 
     assert {item.code for item in result.diagnostics} == {"EPG001", "EPG002", "EPG003"}
+
+
+def test_maps_translation_parser_errors_to_diagnostics(tmp_path: Path) -> None:
+    _write_manifest(
+        tmp_path,
+        ["text/outside.md", "text/empty.md", "text/duplicate.md", "text/language.md"],
+    )
+    text_directory = tmp_path / "text"
+    text_directory.mkdir()
+    (text_directory / "outside.md").write_text(
+        '::: {.translation lang="fr"}\nText.\n:::\n', encoding="utf-8"
+    )
+    (text_directory / "empty.md").write_text(
+        ':::: {.epigraph}\nOriginal.\n::: {.translation lang="fr"}\n:::\n::::\n',
+        encoding="utf-8",
+    )
+    (text_directory / "duplicate.md").write_text(
+        ':::: {.epigraph}\nOriginal.\n::: {.translation lang="fr"}\nOne.\n:::\n'
+        '::: {.translation lang="en"}\nTwo.\n:::\n::::\n',
+        encoding="utf-8",
+    )
+    (text_directory / "language.md").write_text(
+        ":::: {.epigraph}\nOriginal.\n::: {.translation}\nText.\n:::\n::::\n",
+        encoding="utf-8",
+    )
+
+    result = validate_project(discover_project(tmp_path))
+
+    assert {item.code for item in result.diagnostics} == {"TRN001", "TRN002", "TRN003"}

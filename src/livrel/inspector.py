@@ -11,6 +11,7 @@ from livrel.ast import (
     Document,
     Emphasis,
     Epigraph,
+    EpigraphTranslation,
     Heading,
     Inline,
     LanguageSpan,
@@ -48,6 +49,7 @@ type TreeNode = (
     | Paragraph
     | ThematicBreak
     | Epigraph
+    | EpigraphTranslation
     | Quotation
     | BulletList
     | OrderedList
@@ -128,6 +130,11 @@ def _describe_node(node: TreeNode, details: bool) -> str:
                 metadata.append(f"location={node.attribution.location!r}")
         description = f"Epigraph ({', '.join(metadata)})" if metadata else "Epigraph"
         return f"{description}{_location_suffix(node.source_location, details)}"
+    if isinstance(node, EpigraphTranslation):
+        return (
+            f"EpigraphTranslation (lang={node.language!r})"
+            f"{_location_suffix(node.source_location, details)}"
+        )
     if isinstance(node, SemanticBlock):
         metadata = [f"kind={node.kind!r}"]
         if node.language is not None:
@@ -231,6 +238,11 @@ def _children(node: TreeNode, details: bool) -> tuple[TreeNode, ...]:
             )
         )
     if isinstance(node, (Epigraph, SemanticBlock, Quotation, ListItem)):
+        children = list(node.children)
+        if isinstance(node, Epigraph) and node.translation is not None:
+            children.append(node.translation)
+        return tuple(children)
+    if isinstance(node, EpigraphTranslation):
         return node.children
     if isinstance(node, Verse):
         return node.stanzas

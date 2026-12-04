@@ -129,6 +129,20 @@ def _markdown_diagnostic(
             location=DiagnosticLocation(source_path),
             path=source_path.as_posix(),
         )
+    if "translation directives cannot be empty" in message:
+        return diagnostic("TRN002", location=DiagnosticLocation(source_path))
+    if (
+        "translation directives are only supported" in message
+        or "multiple translations" in message
+        or "cannot follow a translation" in message
+    ):
+        return diagnostic("TRN003", location=DiagnosticLocation(source_path))
+    if "translation" in message:
+        return diagnostic(
+            "TRN001",
+            location=DiagnosticLocation(source_path),
+            detail=message,
+        )
     if "epigraph directives cannot be empty" in message:
         return diagnostic("EPG002", location=DiagnosticLocation(source_path))
     if "epigraph directives cannot be nested" in message:
@@ -228,7 +242,10 @@ def _links_in_block(block: Block) -> tuple[Link, ...]:
     if isinstance(block, Quotation):
         return _links_in_blocks(block.children)
     if isinstance(block, Epigraph):
-        return _links_in_blocks(block.children)
+        links = list(_links_in_blocks(block.children))
+        if block.translation is not None:
+            links.extend(_links_in_blocks(block.translation.children))
+        return tuple(links)
     if isinstance(block, SemanticBlock):
         return _links_in_blocks(
             tuple(

@@ -40,6 +40,15 @@ EPG002:
 EPG003:
   severity: error
   message: "Invalid epigraph nesting"
+TRN001:
+  severity: error
+  message: "Invalid translation directive: {detail}"
+TRN002:
+  severity: error
+  message: "Empty translation directive"
+TRN003:
+  severity: error
+  message: "Invalid translation nesting"
 BLK001:
   severity: error
   message: "Invalid semantic block directive: {detail}"

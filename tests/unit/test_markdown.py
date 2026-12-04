@@ -8,8 +8,10 @@ from livrel.ast import (
     BulletList,
     Emphasis,
     Epigraph,
+    EpigraphTranslation,
     Heading,
     Line,
+    LineBreak,
     Link,
     OrderedList,
     Paragraph,
@@ -19,6 +21,7 @@ from livrel.ast import (
     Strong,
     Text,
     ThematicBreak,
+    Verse,
 )
 from livrel.document import _build_content_unit
 from livrel.markdown import (
@@ -257,6 +260,76 @@ Second epigraph.
     assert isinstance(section.children[1], Quotation)
 
 
+def test_parses_nested_epigraph_translation_with_hard_breaks_and_locations(
+    tmp_path: Path,
+) -> None:
+    source_path = tmp_path / "chapter.md"
+    blocks = parse_markdown(
+        """\
+:::: {.epigraph lang="la" author="Quintilien"}
+Multa magis quam multorum\\
+lectione formenda mens.
+
+::: {.translation lang="fr"}
+C'est en *lisant* beaucoup\\
+qu'il convient de former son esprit.
+:::
+
+::::
+""",
+        source_path,
+    )
+
+    epigraph = blocks[0]
+    assert isinstance(epigraph, Epigraph)
+    assert len(epigraph.children) == 1
+    assert isinstance(epigraph.children[0], Paragraph)
+    assert isinstance(epigraph.children[0].children[1], LineBreak)
+    assert isinstance(epigraph.translation, EpigraphTranslation)
+    assert epigraph.translation.language == "fr"
+    assert len(epigraph.translation.children) == 1
+    translation = epigraph.translation.children[0]
+    assert isinstance(translation, Paragraph)
+    assert isinstance(translation.children[1], Emphasis)
+    assert isinstance(translation.children[3], LineBreak)
+    assert epigraph.source_location.line == 1
+    assert epigraph.translation.source_location.line == 5
+
+
+def test_parses_epigraph_translation_multiple_paragraphs_and_verse(
+    tmp_path: Path,
+) -> None:
+    source_path = tmp_path / "chapter.md"
+    blocks = parse_markdown(
+        """\
+:::: {.epigraph}
+Original first paragraph.
+
+Original second paragraph.
+
+::: {.translation lang="fr"}
+Translation first paragraph.
+
+Translation second paragraph.
+
+:::: {.verse lang="fr"}
+Premier vers
+Second vers
+::::
+:::
+::::
+""",
+        source_path,
+    )
+
+    epigraph = blocks[0]
+    assert isinstance(epigraph, Epigraph)
+    assert len(epigraph.children) == 2
+    assert epigraph.translation is not None
+    assert len(epigraph.translation.children) == 3
+    assert isinstance(epigraph.translation.children[2], Verse)
+
+
 @pytest.mark.parametrize(
     "markdown",
     [
@@ -269,6 +342,44 @@ Second epigraph.
 )
 def test_rejects_invalid_epigraph_directives(markdown: str, tmp_path: Path) -> None:
     with pytest.raises(MarkdownValidationError, match="epigraph"):
+        parse_markdown(markdown, tmp_path / "chapter.md")
+
+
+@pytest.mark.parametrize(
+    ("markdown", "message"),
+    [
+        ('::: {.translation lang="fr"}\nText.\n:::', "only supported"),
+        (
+            ":::: {.epigraph}\nOriginal.\n::: {.translation}\nTranslated.\n:::\n::::",
+            "require a lang",
+        ),
+        (
+            ":::: {.epigraph}\nOriginal.\n"
+            '::: {.translation lang="invalid!"}\nTranslated.\n:::\n::::',
+            "invalid BCP",
+        ),
+        (
+            ':::: {.epigraph}\nOriginal.\n::: {.translation lang="fr"}\n:::\n::::',
+            "cannot be empty",
+        ),
+        (
+            ":::: {.epigraph}\nOriginal.\n"
+            '::: {.translation lang="fr"}\nOne.\n:::\n'
+            '::: {.translation lang="en"}\nTwo.\n:::\n::::',
+            "multiple translations",
+        ),
+        (
+            ":::: {.epigraph}\nOriginal.\n"
+            '::: {.translation lang="fr"}\nTranslation.\n:::\n'
+            "More original.\n::::",
+            "cannot follow",
+        ),
+    ],
+)
+def test_rejects_invalid_epigraph_translation_directives(
+    markdown: str, message: str, tmp_path: Path
+) -> None:
+    with pytest.raises(MarkdownValidationError, match=message):
         parse_markdown(markdown, tmp_path / "chapter.md")
 
 

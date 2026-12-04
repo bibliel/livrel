@@ -5,7 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from livrel.ast import Attribution, Document, Epigraph, Paragraph, SourceLocation, Text
+from livrel.ast import (
+    Attribution,
+    Document,
+    Epigraph,
+    EpigraphTranslation,
+    Paragraph,
+    SourceLocation,
+    Text,
+)
 from livrel.document import _build_content_unit
 from livrel.markdown import parse_markdown
 from livrel.serialization import (
@@ -70,6 +78,26 @@ def test_round_trip_preserves_epigraph_attributes(tmp_path: Path) -> None:
     assert isinstance(epigraph, Epigraph)
     assert epigraph.language == "grc"
     assert epigraph.attribution == Attribution(author="Lucien", source="Philopseudès")
+
+
+def test_round_trip_preserves_parsed_epigraph_translation(tmp_path: Path) -> None:
+    source_path = tmp_path / "text" / "chapter.md"
+    source_path.parent.mkdir()
+    blocks = parse_markdown(
+        ':::: {.epigraph lang="la"}\nOriginal.\n'
+        '::: {.translation lang="fr"}\nTranslated.\n:::\n::::',
+        source_path,
+    )
+    document = Document(content=(_build_content_unit("chapter", source_path, blocks),))
+
+    payload = serialize_document(document, tmp_path)
+    restored = deserialize_document(payload, tmp_path)
+
+    assert payload == serialize_document(document, tmp_path)
+    epigraph = restored.content[0].children[0]
+    assert isinstance(epigraph, Epigraph)
+    assert isinstance(epigraph.translation, EpigraphTranslation)
+    assert epigraph.translation.language == "fr"
 
 
 def test_rejects_invalid_serialized_epigraph_attributes(tmp_path: Path) -> None:

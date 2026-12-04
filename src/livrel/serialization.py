@@ -15,6 +15,7 @@ from livrel.ast import (
     Document,
     Emphasis,
     Epigraph,
+    EpigraphTranslation,
     Heading,
     Inline,
     LanguageSpan,
@@ -117,6 +118,14 @@ def _serialize_node(node: object, project_root: Path) -> dict[str, Any]:
             "children": [_serialize_node(item, project_root) for item in node.children],
             "language": node.language,
             "attribution": _serialize_attribution(node.attribution),
+            "source_location": _serialize_location(node.source_location, project_root),
+            "translation": _serialize_optional(node.translation, project_root),
+        }
+    if isinstance(node, EpigraphTranslation):
+        return {
+            "node_type": "epigraph_translation",
+            "language": node.language,
+            "children": [_serialize_node(item, project_root) for item in node.children],
             "source_location": _serialize_location(node.source_location, project_root),
         }
     if isinstance(node, SemanticBlock):
@@ -272,7 +281,14 @@ def _deserialize_node(data: object, project_root: Path) -> object:
             language=language,
             attribution=_attribution(data.get("attribution")),
             source_location=_location(data.get("source_location"), project_root),
+            translation=(
+                _translation(data.get("translation"), project_root)
+                if data.get("translation") is not None
+                else None
+            ),
         )
+    if node_type == "epigraph_translation":
+        return _translation(data, project_root)
     if node_type == "semantic_block":
         kind = _string(data.get("kind"), "kind")
         if kind not in {"inscription", "document", "letter", "notice"}:
@@ -464,6 +480,21 @@ def _heading(data: object, project_root: Path) -> Heading:
     if not isinstance(node, Heading):
         raise SerializationError("Expected a heading node.")
     return node
+
+
+def _translation(data: object, project_root: Path) -> EpigraphTranslation:
+    if not isinstance(data, dict):
+        raise SerializationError("Epigraph translation must be an object.")
+    language = _string(data.get("language"), "language")
+    if not is_valid_language_tag(language):
+        raise SerializationError(
+            "Epigraph translation language must use BCP 47 syntax."
+        )
+    return EpigraphTranslation(
+        language=language,
+        children=tuple(_block(item, project_root) for item in _list(data, "children")),
+        source_location=_location(data.get("source_location"), project_root),
+    )
 
 
 def _block(data: object, project_root: Path) -> Block:

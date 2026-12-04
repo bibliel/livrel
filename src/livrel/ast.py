@@ -118,6 +118,16 @@ class Epigraph:
     language: str | None
     attribution: Attribution | None
     source_location: SourceLocation
+    translation: EpigraphTranslation | None = None
+
+
+@dataclass(frozen=True)
+class EpigraphTranslation:
+    """A language-identified translation attached to an epigraph."""
+
+    language: str
+    children: tuple[Block, ...]
+    source_location: SourceLocation
 
 
 @dataclass(frozen=True)
