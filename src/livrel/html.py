@@ -106,28 +106,22 @@ def _block(node: Block | Heading | None) -> str:
             f' lang="{escape(node.language, quote=True)}"' if node.language else ""
         )
         content = "".join(_block(child) for child in node.children)
-        attribution = ""
-        if node.attribution and any(
-            (
-                node.attribution.author,
-                node.attribution.source,
-                node.attribution.location,
+        translation = ""
+        if node.translation is not None:
+            translated_content = "".join(
+                _block(child) for child in node.translation.children
             )
-        ):
-            text = ", ".join(
-                value
-                for value in (
-                    node.attribution.author,
-                    node.attribution.source,
-                    node.attribution.location,
-                )
-                if value
+            translation = (
+                f'  <blockquote class="epigraph-translation" '
+                f'lang="{escape(node.translation.language, quote=True)}">\n'
+                f"{_indent(translated_content, 2)}  </blockquote>\n"
             )
-            attribution = f"<figcaption>{escape(text)}</figcaption>"
+        attribution = _epigraph_attribution(node)
         return (
             f'<figure class="epigraph"{language}>\n'
-            f"  <blockquote>\n{_indent(content, 2)}  </blockquote>\n"
-            f"{'  ' + attribution + chr(10) if attribution else ''}</figure>\n"
+            f'  <blockquote class="epigraph-original">\n'
+            f"{_indent(content, 2)}  </blockquote>\n"
+            f"{translation}{attribution}</figure>\n"
         )
     if isinstance(node, Verse):
         language = (
@@ -144,6 +138,29 @@ def _block(node: Block | Heading | None) -> str:
         )
         return f'<div class="semantic-block semantic-block--{escape(node.kind, quote=True)}"{language}>\n{_indent(content, 1)}</div>\n'
     raise HtmlRenderError(f"Unsupported AST node: {type(node).__name__}.")
+
+
+def _epigraph_attribution(node: Epigraph) -> str:
+    """Render present epigraph attribution fields with semantic markup."""
+    attribution = node.attribution
+    if attribution is None:
+        return ""
+    fields = []
+    if attribution.author:
+        fields.append(
+            f'<span class="epigraph-author">{escape(attribution.author)}</span>'
+        )
+    if attribution.source:
+        fields.append(f"<cite>{escape(attribution.source)}</cite>")
+    if attribution.location:
+        fields.append(
+            f'<span class="epigraph-location">{escape(attribution.location)}</span>'
+        )
+    if not fields:
+        return ""
+    return (
+        f'  <figcaption class="epigraph-attribution">{", ".join(fields)}</figcaption>\n'
+    )
 
 
 def _stanza(stanza: Stanza) -> str:
