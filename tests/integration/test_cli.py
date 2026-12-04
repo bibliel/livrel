@@ -60,8 +60,10 @@ def test_build_html_writes_output(project_directory: Path) -> None:
         encoding="utf-8"
     )
     assert html.count('href="style.css"') == 1
-    assert stylesheet.index("body {") < stylesheet.index("font-family: Georgia")
-    assert stylesheet.count("@media print") == 3
+    assert stylesheet.index("Livrel — Shared HTML base styles") < stylesheet.index(
+        "FR-PAR-001"
+    )
+    assert stylesheet.count("@media print") == 4
     assert "Built HTML" in result.output
 
 
@@ -74,9 +76,20 @@ def test_editorial_rules_lists_the_selected_profile_catalogue(
 
     assert result.exit_code == 0
     assert "Profile: livrel-fr" in result.output
-    assert result.output.index("FR-EPG-001") < result.output.index("FR-PUN-001")
-    assert result.output.index("FR-PUN-001") < result.output.index("FR-PAR-001")
-    assert result.output.index("FR-PAR-001") < result.output.index("FR-EPG-002")
+    rule_ids = (
+        "FR-EPG-001",
+        "FR-PUN-001",
+        "FR-PAR-001",
+        "FR-EPG-002",
+        "FR-TIT-001",
+        "FR-CIT-001",
+        "FR-SEP-001",
+        "FR-VER-001",
+        "FR-BLK-001",
+    )
+    assert [result.output.index(rule_id) for rule_id in rule_ids] == sorted(
+        result.output.index(rule_id) for rule_id in rule_ids
+    )
 
 
 def test_clean_removes_only_project_build_directory(project_directory: Path) -> None:

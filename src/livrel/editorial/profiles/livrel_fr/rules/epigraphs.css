@@ -1,3 +1,7 @@
+/*
+ * FR-EPG-002 — Epigraph composition
+ * Editorial profile: livrel-fr
+ */
 .epigraph {
   width: min(40%, 40ch);
   max-width: calc(100% - 1.5em);

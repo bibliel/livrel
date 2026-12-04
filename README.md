@@ -151,11 +151,23 @@ temporary AST, contribute target-specific CSS, or do both. The active
 1. `FR-EPG-001` — epigraph translation guillemets;
 2. `FR-PUN-001` — French punctuation spacing;
 3. `FR-PAR-001` — main-body paragraph indentation;
-4. `FR-EPG-002` — epigraph composition.
+4. `FR-EPG-002` — epigraph composition;
+5. `FR-TIT-001` — title and heading composition;
+6. `FR-CIT-001` — block quotation composition;
+7. `FR-SEP-001` — thematic break composition;
+8. `FR-VER-001` — verse and stanza composition;
+9. `FR-BLK-001` — semantic block and inscription composition.
 
 The canonical AST is never passed back to serialization after a profile is
 applied. New built-in profiles or rules are registered explicitly; Livrel does
 not load external plugins dynamically.
+
+Rules are organized by editorial domain. AST-only rules provide no CSS;
+CSS-only rules contribute one identified packaged stylesheet. The generated
+stylesheet always assembles shared technical HTML CSS first, then CSS from the
+active rules in profile order. Shared base CSS covers rendering infrastructure,
+reader presentation, links, abbreviations, dark mode, and print colors; rule
+CSS covers editorial composition. CSS comments identify each rule resource.
 
 `FR-PUN-001` uses the following spacing table in eligible French prose:
 

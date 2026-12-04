@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from importlib.resources import files
-
 from livrel.ast import Document
 from livrel.editorial.profile import EditorialProfile
 from livrel.editorial.profiles.livrel_fr.rules import (
@@ -11,6 +9,11 @@ from livrel.editorial.profiles.livrel_fr.rules import (
     FrenchEpigraphQuotation,
     FrenchParagraphIndent,
     FrenchPunctuationSpacing,
+    FrenchQuotationLayout,
+    FrenchSemanticBlockLayout,
+    FrenchSeparatorLayout,
+    FrenchTitleLayout,
+    FrenchVerseLayout,
 )
 
 PROFILE = EditorialProfile(
@@ -20,10 +23,12 @@ PROFILE = EditorialProfile(
         FrenchPunctuationSpacing(),
         FrenchParagraphIndent(),
         FrenchEpigraphLayout(),
+        FrenchTitleLayout(),
+        FrenchQuotationLayout(),
+        FrenchSeparatorLayout(),
+        FrenchVerseLayout(),
+        FrenchSemanticBlockLayout(),
     ),
-    static_stylesheet=files(__package__)
-    .joinpath("style.css")
-    .read_text(encoding="utf-8"),
 )
 
 

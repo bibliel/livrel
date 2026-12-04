@@ -14,7 +14,6 @@ class EditorialProfile:
 
     name: str
     rules: tuple[EditorialRule, ...]
-    static_stylesheet: str = ""
 
     def transform(self, document: Document) -> Document:
         """Apply the profile's rules in their declared order."""
@@ -24,8 +23,8 @@ class EditorialProfile:
         return result
 
     def stylesheet(self, target: str) -> str:
-        """Assemble retained profile CSS and rule CSS for a rendering target."""
-        parts = [self.static_stylesheet, *(rule.css(target) for rule in self.rules)]
+        """Assemble rule CSS for a rendering target."""
+        parts = [rule.css(target) for rule in self.rules]
         return "\n\n".join(part.strip() for part in parts if part.strip()) + "\n"
 
     @property

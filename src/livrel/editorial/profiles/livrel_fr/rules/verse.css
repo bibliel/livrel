@@ -1,0 +1,10 @@
+/*
+ * FR-VER-001 — Verse and stanza composition
+ * Editorial profile: livrel-fr
+ */
+.verse { width: fit-content; max-width: 100%; margin: 2rem auto; }
+.stanza { margin-block: 1em; }
+
+@media print {
+  .stanza { break-inside: avoid; }
+}

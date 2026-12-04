@@ -15,7 +15,9 @@ from livrel.ast import (
     Text,
     Verse,
 )
-from livrel.editorial.profiles.livrel_fr.typography import transform
+from livrel.editorial.profiles.livrel_fr.rules.epigraphs import (
+    FrenchEpigraphQuotation,
+)
 from livrel.editorial.registry import EditorialProfileError, get_profile
 from livrel.html import render_stylesheet
 from livrel.markdown import parse_markdown
@@ -50,7 +52,7 @@ def test_resolves_livrel_fr_profile_and_identity_transform() -> None:
 
     assert profile.name == "livrel-fr"
     assert profile.transform(document) is document
-    assert transform(document) is document
+    assert FrenchEpigraphQuotation().transform(document) is document
 
 
 def test_rejects_unknown_editorial_profile() -> None:
@@ -65,10 +67,12 @@ def test_assembles_base_css_before_profile_css_outside_project_directory(
 
     stylesheet = render_stylesheet(get_profile("livrel-fr"))
 
-    assert stylesheet.index("body {") < stylesheet.index("font-family: Georgia")
+    assert stylesheet.index("Livrel — Shared HTML base styles") < stylesheet.index(
+        "FR-PAR-001"
+    )
     assert "main {" in stylesheet
     assert 'font-family: Georgia, "Times New Roman", serif;' in stylesheet
-    assert stylesheet.count("@media print") == 3
+    assert stylesheet.count("@media print") == 4
     assert "width: min(40%, 40ch);" in stylesheet
     assert "font-size: .85em;" in stylesheet
     assert "font-variant-caps: small-caps;" in stylesheet
@@ -103,7 +107,7 @@ Second paragraph.
     )
 
     canonical_payload = serialize_document(canonical, tmp_path)
-    editorial = transform(canonical)
+    editorial = FrenchEpigraphQuotation().transform(canonical)
     canonical_translation = _epigraph(canonical).translation
     transformed_translation = _epigraph(editorial).translation
 
@@ -150,7 +154,7 @@ Second paragraph.
     )
     assert serialize_document(canonical, tmp_path) == canonical_payload
     assert "«\u00a0" not in canonical_payload
-    assert editorial == transform(canonical)
+    assert editorial == FrenchEpigraphQuotation().transform(canonical)
 
 
 def test_adds_guillemets_to_translation_verse_boundaries(tmp_path: Path) -> None:
@@ -170,7 +174,7 @@ Second line
         tmp_path / "chapter.md",
     )
 
-    translation = _epigraph(transform(document)).translation
+    translation = _epigraph(FrenchEpigraphQuotation().transform(document)).translation
 
     assert translation is not None
     verse = translation.children[0]
@@ -196,7 +200,7 @@ Original.
         tmp_path / "chapter.md",
     )
 
-    translation = _epigraph(transform(document)).translation
+    translation = _epigraph(FrenchEpigraphQuotation().transform(document)).translation
 
     assert translation is not None
     paragraph = translation.children[0]

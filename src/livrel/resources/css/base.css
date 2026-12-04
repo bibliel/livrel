@@ -1,5 +1,15 @@
+/*
+ * Livrel — Shared HTML base styles
+ * Technical rendering and reader presentation.
+ * Not associated with a specific editorial rule.
+ */
 :root {
   --reader-max-width: 76ch;
+  color: #24211d;
+  background: #f8f6f1;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
 }
 
 body {
@@ -12,10 +22,16 @@ main {
   margin: 4rem auto;
 }
 
-h1, h2, h3, h4, h5, h6 { break-after: avoid; }
 .verse-line, .preserved-line { display: block; white-space: pre-wrap; }
+a { color: #614d24; }
+abbr { text-decoration: none; }
+
+@media (prefers-color-scheme: dark) {
+  :root { color: #e8e1d5; background: #1c1a17; }
+  a { color: #d7bc7a; }
+}
 
 @media print {
+  :root { color: #000; background: #fff; font-size: 11pt; }
   main { width: auto; margin: 0; }
-  .epigraph, .stanza, .semantic-block { break-inside: avoid; }
 }

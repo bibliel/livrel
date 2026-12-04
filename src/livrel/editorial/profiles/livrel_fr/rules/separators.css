@@ -1,0 +1,5 @@
+/*
+ * FR-SEP-001 — Thematic break composition
+ * Editorial profile: livrel-fr
+ */
+hr { border: 0; border-top: 1px solid currentColor; width: 3em; margin: 2.5rem auto; }

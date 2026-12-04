@@ -1,0 +1,6 @@
+/*
+ * FR-CIT-001 — Block quotation composition
+ * Editorial profile: livrel-fr
+ */
+blockquote > p { margin: 1rem 0; }
+blockquote { margin: 1.5rem 2rem; }

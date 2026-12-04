@@ -1,3 +1,7 @@
+/*
+ * FR-PAR-001 — Paragraph indentation
+ * Editorial profile: livrel-fr
+ */
 article > p,
 section > p {
   margin: 0;

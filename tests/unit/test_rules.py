@@ -148,10 +148,9 @@ def test_profile_orders_rules_aggregates_css_and_exposes_catalogue() -> None:
             _Rule(RuleMetadata("ONE", "One", "First"), "one"),
             _Rule(RuleMetadata("TWO", "Two", "Second"), "two"),
         ),
-        static_stylesheet="static",
     )
 
-    assert profile.stylesheet("html") == "static\n\none\n\ntwo\n"
+    assert profile.stylesheet("html") == "one\n\ntwo\n"
     assert [item.id for item in profile.catalogue] == ["ONE", "TWO"]
     assert profile.transform(Document(content=())) == Document(content=())
 
@@ -164,9 +163,22 @@ def test_livrel_fr_catalogue_and_punctuation_table_are_stable() -> None:
         "FR-PUN-001",
         "FR-PAR-001",
         "FR-EPG-002",
+        "FR-TIT-001",
+        "FR-CIT-001",
+        "FR-SEP-001",
+        "FR-VER-001",
+        "FR-BLK-001",
     ]
     assert punctuation_table()[":"] == (Spacing.NBSP, Spacing.WORD)
     assert punctuation_table()["!"] == (Spacing.NARROW_NBSP, Spacing.WORD)
+    assert len({item.id for item in profile.catalogue}) == len(profile.catalogue)
     stylesheet = render_stylesheet(profile)
     assert "--reader-max-width: 76ch;" in stylesheet
     assert "width: min(100% - 2rem, var(--reader-max-width));" in stylesheet
+    for rule in profile.catalogue:
+        if rule.id != "FR-PUN-001" and rule.id != "FR-EPG-001":
+            assert f"* {rule.id} —" in stylesheet
+    root = Path(__file__).parents[2]
+    profile_directory = root / "src" / "livrel" / "editorial" / "profiles" / "livrel_fr"
+    assert not (profile_directory / "style.css").exists()
+    assert not (profile_directory / "typography.py").exists()

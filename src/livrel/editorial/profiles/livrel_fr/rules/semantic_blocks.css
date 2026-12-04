@@ -1,0 +1,10 @@
+/*
+ * FR-BLK-001 — Semantic block and inscription composition
+ * Editorial profile: livrel-fr
+ */
+.semantic-block { margin: 1.5rem 0; }
+.semantic-block--inscription { width: fit-content; max-width: 100%; }
+
+@media print {
+  .semantic-block { break-inside: avoid; }
+}
