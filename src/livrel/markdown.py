@@ -22,6 +22,7 @@ from livrel.ast import (
     Inline,
     LanguageSpan,
     Line,
+    LineBreak,
     Link,
     ListItem,
     OrderedList,
@@ -301,6 +302,9 @@ def _parse_inline_range(
             index += 1
         elif token.type == "softbreak":
             nodes.append(Text(value=" ", location=location))
+            index += 1
+        elif token.type == "hardbreak":
+            nodes.append(LineBreak(location=location))
             index += 1
         elif token.type in {"em_open", "strong_open", "link_open"}:
             closing = token.type.replace("_open", "_close")

@@ -24,6 +24,13 @@ class Text:
 
 
 @dataclass(frozen=True)
+class LineBreak:
+    """An explicit Markdown hard line break."""
+
+    location: SourceLocation
+
+
+@dataclass(frozen=True)
 class Emphasis:
     """Emphasized inline content."""
 
@@ -67,7 +74,7 @@ class Abbreviation:
     location: SourceLocation
 
 
-type Inline = Text | Emphasis | Strong | Link | LanguageSpan | Abbreviation
+type Inline = Text | LineBreak | Emphasis | Strong | Link | LanguageSpan | Abbreviation
 
 
 @dataclass(frozen=True)

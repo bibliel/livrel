@@ -19,6 +19,7 @@ from livrel.ast import (
     Inline,
     LanguageSpan,
     Line,
+    LineBreak,
     Link,
     ListItem,
     OrderedList,
@@ -175,6 +176,11 @@ def _serialize_node(node: object, project_root: Path) -> dict[str, Any]:
         return {
             "node_type": "text",
             "value": node.value,
+            "location": _serialize_location(node.location, project_root),
+        }
+    if isinstance(node, LineBreak):
+        return {
+            "node_type": "line_break",
             "location": _serialize_location(node.location, project_root),
         }
     if isinstance(node, Emphasis):
@@ -372,6 +378,8 @@ def _deserialize_node(data: object, project_root: Path) -> object:
             value=_string(data.get("value"), "value"),
             location=_location(data.get("location"), project_root),
         )
+    if node_type == "line_break":
+        return LineBreak(location=_location(data.get("location"), project_root))
     if node_type == "emphasis":
         return Emphasis(
             children=tuple(
@@ -501,7 +509,9 @@ def _block_or_section(data: object, project_root: Path) -> Block | Section:
 
 def _inline(data: object, project_root: Path) -> Inline:
     node = _deserialize_node(data, project_root)
-    if isinstance(node, (Text, Emphasis, Strong, Link, LanguageSpan, Abbreviation)):
+    if isinstance(
+        node, (Text, LineBreak, Emphasis, Strong, Link, LanguageSpan, Abbreviation)
+    ):
         return node
     raise SerializationError("Expected an inline node.")
 

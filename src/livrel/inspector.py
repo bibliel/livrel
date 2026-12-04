@@ -15,6 +15,7 @@ from livrel.ast import (
     Inline,
     LanguageSpan,
     Line,
+    LineBreak,
     Link,
     ListItem,
     OrderedList,
@@ -56,6 +57,7 @@ type TreeNode = (
     | Strong
     | Link
     | Line
+    | LineBreak
     | SemanticBlock
     | Verse
     | Stanza
@@ -169,6 +171,8 @@ def _describe_node(node: TreeNode, details: bool) -> str:
             f"Text {_display_text(node.value, details)}"
             f"{_location_suffix(node.location, details)}"
         )
+    if isinstance(node, LineBreak):
+        return f"LineBreak{_location_suffix(node.location, details)}"
     if isinstance(node, Emphasis):
         return f"Emphasis{_location_suffix(node.location, details)}"
     if isinstance(node, Strong):

@@ -46,13 +46,14 @@ def test_validation_failure_has_exit_code_one(project_directory: Path) -> None:
     assert "Invalid manifest" in result.output
 
 
-def test_build_reports_unimplemented_feature(project_directory: Path) -> None:
+def test_build_html_writes_output(project_directory: Path) -> None:
     result = runner.invoke(
         app, ["--project", str(project_directory), "build", "--format", "html"]
     )
 
-    assert result.exit_code == 2
-    assert "not implemented" in result.output
+    assert result.exit_code == 0
+    assert (project_directory / "build" / "html" / "index.html").is_file()
+    assert "Built HTML" in result.output
 
 
 def test_clean_removes_only_project_build_directory(project_directory: Path) -> None:
