@@ -21,6 +21,7 @@ from livrel.ast import (
     Verse,
 )
 from livrel.document import build_document
+from livrel.editorial.registry import get_profile
 from livrel.html import render_document
 from livrel.manifest import Manifest
 from livrel.project import discover_project
@@ -186,9 +187,12 @@ def test_renders_venus_d_ille_epigraph_translation() -> None:
         pytest.skip("The Venus d'Ille integration fixture is not available.")
 
     project = discover_project(project_directory)
-    html = render_document(build_document(project), project.load_manifest())
+    document = get_profile("livrel-fr").transform(build_document(project))
+    html = render_document(document, project.load_manifest())
 
     assert '<blockquote class="epigraph-original" lang=' not in html
     assert '<figure class="epigraph" lang="grc">' in html
     assert '<blockquote class="epigraph-original">' in html
     assert '<blockquote class="epigraph-translation" lang="fr">' in html
+    assert "«\u00a0" in html
+    assert "\u00a0»" in html

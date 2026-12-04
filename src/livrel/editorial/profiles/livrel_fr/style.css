@@ -13,13 +13,31 @@ article > p,
 section > p { margin: 1rem 0 0; }
 article > p + p,
 section > p + p { margin-top: 0; text-indent: 1.5em; }
-blockquote > p,
-.epigraph p { margin: 1rem 0; }
+blockquote > p { margin: 1rem 0; }
 blockquote { margin: 1.5rem 2rem; }
 hr { border: 0; border-top: 1px solid currentColor; width: 3em; margin: 2.5rem auto; }
-.epigraph { max-width: 40ch; margin: 2rem 0 2rem auto; }
+.epigraph {
+  width: min(40%, 40ch);
+  max-width: calc(100% - 1.5em);
+  margin: 1.5rem 1.5em 1.5rem auto;
+  font-size: .85em;
+  line-height: 1.2;
+}
 .epigraph blockquote { margin: 0; }
+.epigraph p { margin: .5em 0; }
+.epigraph blockquote > p + p { text-indent: 1.5em; }
+.epigraph:has(.epigraph-translation)[lang]:not([lang|="fr"]) .epigraph-original {
+  font-style: italic;
+}
+.epigraph-translation { font-style: normal; }
 .epigraph figcaption { margin-top: .5rem; text-align: right; }
+.epigraph-author { font-variant-caps: small-caps; }
+.epigraph .verse {
+  width: fit-content;
+  max-width: 100%;
+  margin: .5em 0;
+  text-align: left;
+}
 .verse { width: fit-content; max-width: 100%; margin: 2rem auto; }
 .stanza { margin-block: 1em; }
 .semantic-block { margin: 1.5rem 0; }
@@ -34,4 +52,13 @@ abbr { text-decoration: none; }
 
 @media print {
   :root { color: #000; background: #fff; font-size: 11pt; }
+  .epigraph { width: 40%; max-width: none; }
+}
+
+@media (max-width: 40rem) {
+  .epigraph {
+    width: auto;
+    max-width: calc(100% - 1em);
+    margin-right: 1em;
+  }
 }

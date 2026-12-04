@@ -124,7 +124,23 @@ after Livrel's shared technical CSS.
 The profile is informed by selected French editorial conventions, including
 references such as the *Lexique des règles typographiques en usage à
 l'Imprimerie nationale*. It does not claim exhaustive compliance and does not
-yet implement automatic punctuation, quotation, italics, or spelling rules.
+implement general automatic punctuation or spelling rules.
+
+`livrel-fr` creates a disposable editorial AST for output formats. The
+canonical AST remains the parsed Markdown representation used for validation,
+AST inspection, and JSON serialization. At present, translated epigraphs gain
+French guillemets with non-breaking spaces (`« … »`) in that editorial AST. The
+source is responsible for avoiding manually enclosing quotation marks when
+that output is undesired; Livrel deliberately does not remove or detect them.
+
+The profile CSS applies selected digital adaptations: translated foreign
+epigraphs are visually distinct from their upright translations, epigraphs use
+a compact right-aligned composition, and attribution authors use OpenType small
+caps when the selected font supports them. In print, the epigraph width targets
+two-fifths of the reading measure; narrow screens use a wider responsive
+fallback. CSS cannot measure verse lines, so verse alignment uses `fit-content`
+with a readable constrained fallback rather than exact longest-line
+measurement.
 
 Additional profiles can be added as explicit built-in registrations with a
 document transformation and a stylesheet; Livrel does not load external
