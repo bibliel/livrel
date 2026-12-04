@@ -31,7 +31,9 @@ from livrel.validation import validate_project
 
 app = typer.Typer(help="Produce high-quality digital literary editions.")
 ast_app = typer.Typer(help="Inspect generated semantic AST documents.")
+editorial_app = typer.Typer(help="Inspect the selected editorial profile.")
 app.add_typer(ast_app, name="ast")
+app.add_typer(editorial_app, name="editorial")
 
 
 def _version_callback(value: bool) -> None:
@@ -196,6 +198,29 @@ def _html_output_path(project: Project) -> Path:
     if build_directory.is_symlink() or html_directory.is_symlink():
         raise ProjectError("Refusing to write generated files through a symbolic link.")
     return html_directory / "index.html"
+
+
+@editorial_app.command("rules")
+def editorial_rules(
+    ctx: typer.Context,
+    project: Annotated[
+        Path | None,
+        typer.Option("--project", help="Path to the project directory."),
+    ] = None,
+) -> None:
+    """List editorial rules selected by the project manifest."""
+
+    def action() -> None:
+        resolved_project = _get_project(_selected_project(ctx, project))
+        manifest = resolved_project.load_manifest()
+        profile = get_profile(manifest.edition.editorial_profile)
+        typer.echo(f"Profile: {profile.name}")
+        for rule in profile.catalogue:
+            typer.echo(f"\n{rule.id}  {rule.title}\n  {rule.description}")
+            if rule.reference is not None:
+                typer.echo(f"  Reference: {rule.reference}")
+
+    _run(action)
 
 
 @ast_app.command("show")

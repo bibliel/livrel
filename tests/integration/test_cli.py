@@ -60,9 +60,23 @@ def test_build_html_writes_output(project_directory: Path) -> None:
         encoding="utf-8"
     )
     assert html.count('href="style.css"') == 1
-    assert stylesheet.index("body {") < stylesheet.index(":root {")
-    assert stylesheet.count("@media print") == 2
+    assert stylesheet.index("body {") < stylesheet.index("font-family: Georgia")
+    assert stylesheet.count("@media print") == 3
     assert "Built HTML" in result.output
+
+
+def test_editorial_rules_lists_the_selected_profile_catalogue(
+    project_directory: Path,
+) -> None:
+    result = runner.invoke(
+        app, ["--project", str(project_directory), "editorial", "rules"]
+    )
+
+    assert result.exit_code == 0
+    assert "Profile: livrel-fr" in result.output
+    assert result.output.index("FR-EPG-001") < result.output.index("FR-PUN-001")
+    assert result.output.index("FR-PUN-001") < result.output.index("FR-PAR-001")
+    assert result.output.index("FR-PAR-001") < result.output.index("FR-EPG-002")
 
 
 def test_clean_removes_only_project_build_directory(project_directory: Path) -> None:

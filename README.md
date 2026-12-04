@@ -118,13 +118,13 @@ work stored in a single Markdown source, such as a short story or novella.
 An editorial profile separates an edition's semantic document from its
 typographic presentation. `livrel-fr` is the built-in default when
 `edition.editorial_profile` is omitted, so existing manifests remain valid. It
-currently leaves the semantic AST unchanged and contributes the profile CSS
-after Livrel's shared technical CSS.
+applies an ordered set of rules to a disposable editorial AST and contributes
+profile CSS after Livrel's shared technical CSS.
 
 The profile is informed by selected French editorial conventions, including
 references such as the *Lexique des règles typographiques en usage à
 l'Imprimerie nationale*. It does not claim exhaustive compliance and does not
-implement general automatic punctuation or spelling rules.
+implement general spelling rules.
 
 `livrel-fr` creates a disposable editorial AST for output formats. The
 canonical AST remains the parsed Markdown representation used for validation,
@@ -142,9 +142,39 @@ fallback. CSS cannot measure verse lines, so verse alignment uses `fit-content`
 with a readable constrained fallback rather than exact longest-line
 measurement.
 
-Additional profiles can be added as explicit built-in registrations with a
-document transformation and a stylesheet; Livrel does not load external
-profiles dynamically.
+### Editorial rules
+
+Rules are format-independent Python objects. Each one may transform the
+temporary AST, contribute target-specific CSS, or do both. The active
+`livrel-fr` catalogue is ordered deliberately:
+
+1. `FR-EPG-001` — epigraph translation guillemets;
+2. `FR-PUN-001` — French punctuation spacing;
+3. `FR-PAR-001` — main-body paragraph indentation;
+4. `FR-EPG-002` — epigraph composition.
+
+The canonical AST is never passed back to serialization after a profile is
+applied. New built-in profiles or rules are registered explicitly; Livrel does
+not load external plugins dynamically.
+
+`FR-PUN-001` uses the following spacing table in eligible French prose:
+
+| Character | Before | After |
+| --- | --- | --- |
+| `,` `.` | none | word space |
+| `;` `!` `?` | narrow non-breaking space | word space |
+| `:` | non-breaking space | word space |
+| `–` | word space | word space |
+| `«` | word space | non-breaking space |
+| `»` | non-breaking space | word space |
+| `(` `[` | word space | none |
+| `)` `]` | none | word space |
+
+URLs, link destinations, abbreviations, foreign-language spans, verse, and
+preserved semantic blocks are intentionally excluded. Punctuation handling
+preserves inline structure and normalizes eligible whitespace across adjacent
+inline nodes when safe. Ambiguous source text at more complex inline boundaries
+is left unchanged rather than flattened or rewritten.
 
 ## Tests and quality checks
 

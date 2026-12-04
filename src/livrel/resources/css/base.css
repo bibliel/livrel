@@ -1,10 +1,14 @@
+:root {
+  --reader-max-width: 76ch;
+}
+
 body {
   margin: 0;
   background: inherit;
 }
 
 main {
-  width: min(64ch, calc(100% - 3rem));
+  width: min(100% - 2rem, var(--reader-max-width));
   margin: 4rem auto;
 }
 

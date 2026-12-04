@@ -65,10 +65,10 @@ def test_assembles_base_css_before_profile_css_outside_project_directory(
 
     stylesheet = render_stylesheet(get_profile("livrel-fr"))
 
-    assert stylesheet.index("body {") < stylesheet.index(":root {")
+    assert stylesheet.index("body {") < stylesheet.index("font-family: Georgia")
     assert "main {" in stylesheet
     assert 'font-family: Georgia, "Times New Roman", serif;' in stylesheet
-    assert stylesheet.count("@media print") == 2
+    assert stylesheet.count("@media print") == 3
     assert "width: min(40%, 40ch);" in stylesheet
     assert "font-size: .85em;" in stylesheet
     assert "font-variant-caps: small-caps;" in stylesheet

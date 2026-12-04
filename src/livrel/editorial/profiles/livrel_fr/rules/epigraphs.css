@@ -1,0 +1,34 @@
+.epigraph {
+  width: min(40%, 40ch);
+  max-width: calc(100% - 1.5em);
+  margin: 1.5rem 1.5em 1.5rem auto;
+  font-size: .85em;
+  line-height: 1.2;
+}
+.epigraph blockquote { margin: 0; }
+.epigraph p { margin: .5em 0; }
+.epigraph blockquote > p + p { text-indent: 1.5em; }
+.epigraph:has(.epigraph-translation)[lang]:not([lang|="fr"]) .epigraph-original {
+  font-style: italic;
+}
+.epigraph-translation { font-style: normal; }
+.epigraph figcaption { margin-top: .5rem; text-align: right; }
+.epigraph-author { font-variant-caps: small-caps; }
+.epigraph .verse {
+  width: fit-content;
+  max-width: 100%;
+  margin: .5em 0;
+  text-align: left;
+}
+
+@media print {
+  .epigraph { width: 40%; max-width: none; }
+}
+
+@media (max-width: 40rem) {
+  .epigraph {
+    width: auto;
+    max-width: calc(100% - 1em);
+    margin-right: 1em;
+  }
+}

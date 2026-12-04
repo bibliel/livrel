@@ -46,7 +46,7 @@ def render_stylesheet(profile: EditorialProfile | None = None) -> str:
         files("livrel.resources.css").joinpath("base.css").read_text(encoding="utf-8")
     )
     profile = profile or get_profile("livrel-fr")
-    return f"{base.rstrip()}\n\n{profile.stylesheet.rstrip()}\n"
+    return f"{base.rstrip()}\n\n{profile.stylesheet('html').rstrip()}\n"
 
 
 def render_document(document: Document, manifest: Manifest) -> str:
